@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraFarm.ph - The Social Platform for Hydroponic Growers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0f0d;
+            --bg-card: #0d1410;
+            --bg-card-hover: #111916;
+            --green-primary: #22c55e;
+            --green-glow: #4ade80;
+            --green-dark: #15803d;
+            --green-soft: rgba(34, 197, 94, 0.1);
+            --purple: #a855f7;
+            --blue: #3b82f6;
+            --orange: #f97316;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --cream: #f0fdf4;
+            --text-primary: #ecfdf5;
+            --text-secondary: #a7f3d0;
+            --text-muted: #6ee7b7;
+            --text-dim: rgba(255,255,255,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { overflow: hidden; }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: drift 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.3) 0%, transparent 70%);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.2) 0%, transparent 70%);
+            bottom: -150px;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.25) 0%, transparent 70%);
+            top: 40%;
+            right: -100px;
+            animation-delay: -14s;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -20px) scale(1.05); }
+            50% { transform: translate(-20px, 30px) scale(0.95); }
+            75% { transform: translate(20px, 20px) scale(1.02); }
+        }
+
+        /* Slides Container */
+        .slides-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 80px 120px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            z-index: 2;
+        }
+
+        .slide.exit {
+            opacity: 0;
+            transform: translateX(-100px);
+            z-index: 1;
+        }
+
+        .slide-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            max-width: 1400px;
+            width: 100%;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 1100px) {
+            .slide { padding: 60px 40px 120px; }
+            .slide-inner { 
+                grid-template-columns: 1fr; 
+                gap: 40px;
+                text-align: center;
+            }
+            .slide-visual { display: none; }
+        }
+
+        /* Slide Content */
+        .slide-content { max-width: 580px; }
+
+        .slide-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-primary);
+            color: var(--bg-dark);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+        }
+
+        .slide.active .slide-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-title {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            font-weight: 600;
+            color: var(--cream);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+        }
+
+        .slide.active .slide-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-title .highlight {
+            background: linear-gradient(135deg, var(--green-glow), var(--green-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide-title .ph {
+            color: var(--green-primary);
+        }
+
+        .slide-description {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 32px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+        }
+
+        .slide.active .slide-description {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-description strong {
+            color: var(--cream);
+        }
+
+        /* CTA Button */
+        .slide-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 36px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 100px;
+            color: var(--cream);
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .slide.active .slide-cta {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s, background 0.3s ease, border 0.3s ease;
+        }
+
+        .slide-cta:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .slide-cta svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .slide-cta:hover svg {
+            transform: translateX(4px);
+        }
+
+        .slide-cta.primary {
+            background: linear-gradient(135deg, var(--green-primary), var(--green-dark));
+            border: none;
+            color: var(--bg-dark);
+            box-shadow: 0 8px 30px rgba(34, 197, 94, 0.3);
+        }
+
+        .slide-cta.primary:hover {
+            box-shadow: 0 12px 40px rgba(34, 197, 94, 0.4);
+        }
+
+        /* Slide Visual */
+        .slide-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(50px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+        }
+
+        .slide.active .slide-visual {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        /* App Preview Window */
+        .app-window {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 
+                0 50px 100px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .app-window-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .window-dot.red { background: #ff5f56; }
+        .window-dot.yellow { background: #ffbd2e; }
+        .window-dot.green { background: #27ca40; }
+
+        .app-window-url {
+            flex: 1;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 8px;
+            margin: 0 30px;
+        }
+
+        .app-window-body {
+            padding: 20px;
+            min-height: 380px;
+        }
+
+        /* Supporting Image Card */
+        .visual-card {
+            width: 300px;
+            height: 300px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(135deg, #1a3d2e, #0d2818);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .visual-card-emoji {
+            font-size: 5rem;
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .visual-card-emoji svg {
+            width: 80px;
+            height: 80px;
+            stroke: var(--green-primary);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .visual-card-text {
+            font-family: 'Fraunces', serif;
+            font-size: 1.4rem;
+            color: var(--green-glow);
+        }
+
+        /* Feed Preview */
+        .feed-preview { display: flex; flex-direction: column; gap: 14px; }
+
+        .feed-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .feed-tab {
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feed-tab.active {
+            background: var(--green-soft);
+            color: var(--green-glow);
+        }
+
+        .feed-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .post-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .post-card:hover {
+            border-color: rgba(34, 197, 94, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .post-avatar svg {
+            width: 20px;
+            height: 20px;
+            stroke: rgba(255,255,255,0.9);
+        }
+
+        .post-user { flex: 1; }
+
+        .post-username {
+            font-weight: 600;
+            color: var(--cream);
+            font-size: 0.9rem;
+        }
+
+        .post-meta {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #1a3d2e, #0d2818);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-image .plant-placeholder {
+            width: 60px;
+            height: 60px;
+            z-index: 1;
+        }
+
+        .post-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.05) 50%, transparent 60%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .post-stats-overlay {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .post-stat-pill {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            color: var(--cream);
+        }
+
+        .post-day-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.65rem;
+            color: var(--green-glow);
+        }
+
+        .post-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .post-reactions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .reaction {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            color: var(--green-primary);
+        }
+
+        .reaction svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .reaction:first-child svg {
+            fill: var(--green-primary);
+        }
+
+        .reaction:nth-child(2) svg {
+            stroke: var(--orange);
+        }
+
+        .reaction:nth-child(3) svg {
+            stroke: var(--text-muted);
+        }
+
+        .reaction:hover {
+            transform: scale(1.1);
+        }
+
+        .reaction span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Leaderboard Preview */
+        .leaderboard-preview { width: 100%; }
+
+        .leaderboard-title {
+            font-size: 1rem;
+            color: var(--cream);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        .rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .rank.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; }
+        .rank.silver { background: linear-gradient(135deg, #d1d5db, #9ca3af); color: #000; }
+        .rank.bronze { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
+
+        .lb-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .lb-avatar svg {
+            width: 18px;
+            height: 18px;
+            stroke: rgba(255,255,255,0.9);
+        }
+
+        .lb-info { flex: 1; }
+        .lb-name { font-size: 0.9rem; color: var(--cream); font-weight: 500; }
+        .lb-stat { font-size: 0.7rem; color: var(--text-muted); }
+
+        .lb-score {
+            font-family: 'Fraunces', serif;
+            font-size: 1.1rem;
+            color: var(--green-glow);
+        }
+
+        /* Profile Preview */
+        .profile-preview {
+            text-align: center;
+            padding: 16px;
+        }
+
+        .profile-avatar-lg {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 3px solid var(--green-primary);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+        }
+
+        .profile-name {
+            font-family: 'Fraunces', serif;
+            font-size: 1.3rem;
+            color: var(--cream);
+            margin-bottom: 4px;
+        }
+
+        .profile-handle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin-bottom: 16px;
+        }
+
+        .p-stat { text-align: center; }
+        
+        .p-stat-val {
+            font-family: 'Fraunces', serif;
+            font-size: 1.3rem;
+            color: var(--cream);
+        }
+
+        .p-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .profile-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: var(--green-soft);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            color: var(--green-glow);
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .testimonial-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .testimonial-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .testimonial-name {
+            font-weight: 600;
+            color: var(--cream);
+            font-size: 0.9rem;
+        }
+
+        .testimonial-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Roadmap */
+        .roadmap { width: 100%; }
+
+        .roadmap-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .roadmap-item:last-child {
+            border-bottom: none;
+        }
+
+        .roadmap-quarter {
+            width: 60px;
+            font-family: 'Fraunces', serif;
+            font-size: 0.9rem;
+            color: var(--green-glow);
+            font-weight: 600;
+        }
+
+        .roadmap-content { flex: 1; }
+
+        .roadmap-title {
+            font-size: 1rem;
+            color: var(--cream);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .roadmap-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .roadmap-status {
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .roadmap-status.current {
+            background: var(--green-soft);
+            color: var(--green-glow);
+        }
+
+        .roadmap-status.upcoming {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        /* Pricing Preview */
+        .pricing-preview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .pricing-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            border-color: rgba(34, 197, 94, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--green-primary);
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        .pricing-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .pricing-price {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            color: var(--cream);
+            margin-bottom: 4px;
+        }
+
+        .pricing-price span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .pricing-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .pricing-features {
+            list-style: none;
+        }
+
+        .pricing-features li {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--green-glow);
+            font-weight: 700;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            background: rgba(13, 20, 16, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 12px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--cream);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .nav-dot.active {
+            background: var(--green-primary);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .nav-btn-next {
+            width: auto;
+            padding: 0 24px;
+            border-radius: 100px;
+            gap: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: var(--green-primary);
+            color: var(--bg-dark);
+        }
+
+        .nav-btn-next:hover {
+            background: var(--green-glow);
+        }
+
+        /* Progress */
+        .progress-indicator {
+            position: fixed;
+            bottom: 48px;
+            right: 60px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            z-index: 100;
+        }
+
+        .progress-indicator strong {
+            color: var(--cream);
+            font-family: 'Fraunces', serif;
+            font-size: 1rem;
+        }
+
+        /* Branding */
+        .branding {
+            position: fixed;
+            bottom: 48px;
+            left: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+        }
+
+        .brand-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .brand-text span {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            color: var(--cream);
+        }
+
+        .brand-text .ph {
+            color: var(--green-primary);
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 40px;
+            right: 60px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--cream);
+        }
+
+        .sound-toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .slide { padding: 80px 40px 140px; }
+            .slide-inner { 
+                grid-template-columns: 1fr; 
+                gap: 40px;
+                text-align: center;
+            }
+            .slide-content {
+                max-width: 100%;
+            }
+            .slide-visual {
+                display: flex;
+                justify-content: center;
+            }
+            .app-window {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .branding, .progress-indicator, .sound-toggle { display: none; }
+            .bottom-nav { bottom: 20px; padding: 10px 12px; }
+            .nav-dots { padding: 0 8px; }
+            .nav-btn { width: 40px; height: 40px; }
+            .nav-btn-next { padding: 0 16px; font-size: 0.85rem; }
+            
+            .slide { 
+                padding: 60px 20px 120px;
+                align-items: flex-start;
+            }
+            
+            .slide-inner {
+                gap: 24px;
+            }
+            
+            .slide-badge {
+                font-size: 0.6rem;
+                padding: 6px 12px;
+                margin-bottom: 12px;
+            }
+            
+            .slide-title {
+                font-size: 1.6rem;
+                margin-bottom: 12px;
+            }
+            
+            .slide-description {
+                font-size: 0.95rem;
+                margin-bottom: 20px;
+            }
+            
+            .slide-cta {
+                padding: 14px 24px;
+                font-size: 0.9rem;
+            }
+            
+            .app-window {
+                border-radius: 14px;
+            }
+            
+            .app-window-body {
+                padding: 14px;
+                min-height: auto;
+            }
+            
+            .visual-card {
+                width: 180px;
+                height: 180px;
+                border-radius: 20px;
+            }
+            
+            .visual-card-emoji {
+                font-size: 3rem;
+                margin-bottom: 10px;
+            }
+            
+            .visual-card-text {
+                font-size: 1rem;
+            }
+            
+            .feed-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .feed-tab {
+                padding: 8px 14px;
+                font-size: 0.75rem;
+            }
+            
+            .post-card {
+                padding: 12px;
+            }
+            
+            .post-header {
+                margin-bottom: 10px;
+            }
+            
+            .post-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+            
+            .post-username {
+                font-size: 0.8rem;
+            }
+            
+            .post-meta {
+                font-size: 0.65rem;
+            }
+            
+            .post-image {
+                height: 100px;
+                font-size: 2rem;
+                border-radius: 10px;
+                margin-bottom: 10px;
+            }
+            
+            .post-text {
+                font-size: 0.8rem;
+                margin-bottom: 10px;
+            }
+            
+            .post-reactions {
+                gap: 12px;
+            }
+            
+            .reaction {
+                font-size: 0.85rem;
+            }
+            
+            .reaction span {
+                font-size: 0.7rem;
+            }
+            
+            .leaderboard-title {
+                font-size: 0.9rem;
+            }
+            
+            .leaderboard-item {
+                padding: 10px;
+                gap: 10px;
+            }
+            
+            .rank {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+            
+            .lb-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+            
+            .lb-name {
+                font-size: 0.8rem;
+            }
+            
+            .lb-stat {
+                font-size: 0.65rem;
+            }
+            
+            .lb-score {
+                font-size: 0.95rem;
+            }
+            
+            .profile-avatar-lg {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .profile-name {
+                font-size: 1.1rem;
+            }
+            
+            .profile-handle {
+                font-size: 0.75rem;
+            }
+            
+            .profile-stats {
+                gap: 20px;
+            }
+            
+            .p-stat-val {
+                font-size: 1.1rem;
+            }
+            
+            .p-stat-label {
+                font-size: 0.65rem;
+            }
+            
+            .badge {
+                font-size: 0.65rem;
+                padding: 5px 10px;
+            }
+            
+            .testimonial-card {
+                padding: 14px;
+            }
+            
+            .testimonial-text {
+                font-size: 0.85rem;
+                margin-bottom: 12px;
+            }
+            
+            .testimonial-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+            
+            .testimonial-name {
+                font-size: 0.8rem;
+            }
+            
+            .testimonial-role {
+                font-size: 0.65rem;
+            }
+            
+            .roadmap-item {
+                padding: 14px 0;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .roadmap-quarter {
+                font-size: 0.8rem;
+            }
+            
+            .roadmap-title {
+                font-size: 0.9rem;
+            }
+            
+            .roadmap-desc {
+                font-size: 0.75rem;
+            }
+            
+            .roadmap-status {
+                font-size: 0.6rem;
+            }
+            
+            .pricing-preview {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .pricing-card {
+                padding: 18px;
+            }
+            
+            .pricing-name {
+                font-size: 0.8rem;
+            }
+            
+            .pricing-price {
+                font-size: 1.6rem;
+            }
+            
+            .pricing-desc {
+                font-size: 0.75rem;
+            }
+            
+            .pricing-features li {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- Slides -->
+    <div class="slides-wrapper">
+        
+        <!-- Slide 0: Welcome -->
+        <div class="slide active" data-slide="0">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Welcome</div>
+                    <h1 class="slide-title">
+                        aurafarm<span class="ph">.pH</span>
+                    </h1>
+                    <p class="slide-description">
+                        The <strong>social platform for hydroponic growers</strong>. Track your grows, share your progress, and connect with a community that understands pH, EC, and the joy of harvest.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        Explore Features
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="visual-card">
+                        <div class="visual-card-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/><path d="M12 22C12 22 6 19 6 14C6 14 9 14 12 17C15 14 18 14 18 14C18 19 12 22 12 22Z"/></svg></div>
+                        <div class="visual-card-text">Grow Together</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 1: Feed -->
+        <div class="slide" data-slide="1">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Community</div>
+                    <h1 class="slide-title">
+                        Social <span class="highlight">Feed</span>
+                    </h1>
+                    <p class="slide-description">
+                        See what growers you follow are up to. <strong>Progress updates, harvests, tips</strong>—all with real grow data attached. React and connect. Build your network.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        See Leaderboards
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">aurafarm.ph/feed</div>
+                        </div>
+                        <div class="app-window-body">
+                            <div class="feed-preview">
+                                <div class="feed-tabs">
+                                    <div class="feed-tab active">Following</div>
+                                    <div class="feed-tab">Discover</div>
+                                    <div class="feed-tab">Local</div>
+                                </div>
+                                <div class="post-card">
+                                    <div class="post-header">
+                                        <div class="post-avatar" style="background: linear-gradient(135deg, #a855f7, #7c3aed);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                                        <div class="post-user">
+                                            <div class="post-username">Sarah_Hydro</div>
+                                            <div class="post-meta">4h ago • DWC System</div>
+                                        </div>
+                                    </div>
+                                    <div class="post-image" style="background: linear-gradient(135deg, #1a4d2e 0%, #2d5a3d 50%, #1a4d2e 100%);">
+                                        <svg class="plant-placeholder" viewBox="0 0 24 24" fill="none" stroke="rgba(74,222,128,0.5)" stroke-width="1"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/><path d="M12 22C12 22 6 19 6 14C6 14 9 14 12 17C15 14 18 14 18 14C18 19 12 22 12 22Z"/></svg>
+                                        <div class="post-day-badge">Day 18</div>
+                                        <div class="post-stats-overlay">
+                                            <div class="post-stat-pill">pH 6.1</div>
+                                            <div class="post-stat-pill">EC 1.4</div>
+                                            <div class="post-stat-pill">72°F</div>
+                                        </div>
+                                    </div>
+                                    <p class="post-text">My Genovese basil is thriving! First time using the app's nutrient schedule.</p>
+                                    <div class="post-reactions">
+                                        <div class="reaction"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 22C12 22 4 17 4 10C4 3 12 1 12 1C12 1 20 3 20 10C20 17 12 22 12 22Z"/></svg> <span>142</span></div>
+                                        <div class="reaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg> <span>89</span></div>
+                                        <div class="reaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> <span>32</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Leaderboards -->
+        <div class="slide" data-slide="2">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Gamification</div>
+                    <h1 class="slide-title">
+                        <span class="highlight">Leaderboards</span> & Reputation
+                    </h1>
+                    <p class="slide-description">
+                        Compete for the top spot. <strong>Earn points for harvests, streaks, and community engagement.</strong> Build your reputation as a trusted grower in your area.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        See Profiles
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">aurafarm.ph/discover</div>
+                        </div>
+                        <div class="app-window-body">
+                            <div class="leaderboard-preview">
+                                <h3 class="leaderboard-title">🏆 Top Growers This Week</h3>
+                                <div class="leaderboard-item">
+                                    <div class="rank gold">1</div>
+                                    <div class="lb-avatar" style="background: linear-gradient(135deg, #22c55e, #15803d);">👨‍🌾</div>
+                                    <div class="lb-info">
+                                        <div class="lb-name">Marcus_Grows</div>
+                                        <div class="lb-stat">5 harvests this week</div>
+                                    </div>
+                                    <div class="lb-score">+847</div>
+                                </div>
+                                <div class="leaderboard-item">
+                                    <div class="rank silver">2</div>
+                                    <div class="lb-avatar" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">🥬</div>
+                                    <div class="lb-info">
+                                        <div class="lb-name">UrbanFarmer_NYC</div>
+                                        <div class="lb-stat">4 harvests this week</div>
+                                    </div>
+                                    <div class="lb-score">+623</div>
+                                </div>
+                                <div class="leaderboard-item">
+                                    <div class="rank bronze">3</div>
+                                    <div class="lb-avatar" style="background: linear-gradient(135deg, #a855f7, #7c3aed);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                                    <div class="lb-info">
+                                        <div class="lb-name">Sarah_Hydro</div>
+                                        <div class="lb-stat">3 harvests this week</div>
+                                    </div>
+                                    <div class="lb-score">+451</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Profile -->
+        <div class="slide" data-slide="3">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Identity</div>
+                    <h1 class="slide-title">
+                        Your <span class="highlight">Grower Profile</span>
+                    </h1>
+                    <p class="slide-description">
+                        Your profile is your portfolio. <strong>Showcase your harvests, earn badges, and build credibility.</strong> Other growers can follow you, see your setups, and learn from your success.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        See Testimonials
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">aurafarm.ph/@marcus_grows</div>
+                        </div>
+                        <div class="app-window-body">
+                            <div class="profile-preview">
+                                <div class="profile-avatar-lg" style="background: linear-gradient(135deg, #22c55e, #15803d);">👨‍🌾</div>
+                                <div class="profile-name">Marcus_Grows</div>
+                                <div class="profile-handle">@marcus_grows • NJ/NYC</div>
+                                <div class="profile-stats">
+                                    <div class="p-stat">
+                                        <div class="p-stat-val">2.4k</div>
+                                        <div class="p-stat-label">Followers</div>
+                                    </div>
+                                    <div class="p-stat">
+                                        <div class="p-stat-val">52</div>
+                                        <div class="p-stat-label">Harvests</div>
+                                    </div>
+                                    <div class="p-stat">
+                                        <div class="p-stat-val">94%</div>
+                                        <div class="p-stat-label">Success</div>
+                                    </div>
+                                </div>
+                                <div class="profile-badges">
+                                    <div class="badge">🏆 Top Grower</div>
+                                    <div class="badge">🔥 50+ Harvests</div>
+                                    <div class="badge">⭐ DWC Pro</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Testimonials -->
+        <div class="slide" data-slide="4">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Early Testers</div>
+                    <h1 class="slide-title">
+                        What growers are <span class="highlight">saying</span>
+                    </h1>
+                    <p class="slide-description">
+                        We've been testing AuraFarm.ph with a small group of hydroponic enthusiasts. <strong>Here's what they think.</strong>
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        See Roadmap
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window" style="max-width: 480px;">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">Reviews</div>
+                        </div>
+                        <div class="app-window-body">
+                            <div class="testimonials-grid">
+                                <div class="testimonial-card">
+                                    <p class="testimonial-text">"Finally an app that actually understands hydroponics. The pH alerts saved my basil crop last week."</p>
+                                    <div class="testimonial-author">
+                                        <div class="testimonial-avatar" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">🥬</div>
+                                        <div>
+                                            <div class="testimonial-name">Alex R.</div>
+                                            <div class="testimonial-role">NFT Grower • Brooklyn</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="testimonial-card">
+                                    <p class="testimonial-text">"The community aspect is what sold me. I've learned more in 2 weeks than 6 months of YouTube."</p>
+                                    <div class="testimonial-author">
+                                        <div class="testimonial-avatar" style="background: linear-gradient(135deg, #f97316, #ea580c);">🌶️</div>
+                                        <div>
+                                            <div class="testimonial-name">Maria S.</div>
+                                            <div class="testimonial-role">DWC Beginner • Austin</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Roadmap -->
+        <div class="slide" data-slide="5">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Roadmap</div>
+                    <h1 class="slide-title">
+                        What's <span class="highlight">coming</span>
+                    </h1>
+                    <p class="slide-description">
+                        We're building AuraFarm.ph in public. <strong>Here's what we're working on</strong> and what's coming next.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        See Pricing
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window" style="max-width: 480px;">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">Roadmap</div>
+                        </div>
+                        <div class="app-window-body">
+                            <div class="roadmap">
+                                <div class="roadmap-item">
+                                    <div class="roadmap-quarter">Q1</div>
+                                    <div class="roadmap-content">
+                                        <div class="roadmap-title">Core App Launch</div>
+                                        <div class="roadmap-desc">Grow tracking, plant profiles, dashboard, alerts</div>
+                                    </div>
+                                    <span class="roadmap-status current">Now</span>
+                                </div>
+                                <div class="roadmap-item">
+                                    <div class="roadmap-quarter">Q2</div>
+                                    <div class="roadmap-content">
+                                        <div class="roadmap-title">Community & Social</div>
+                                        <div class="roadmap-desc">Feed, profiles, following, reactions, share cards</div>
+                                    </div>
+                                    <span class="roadmap-status upcoming">Soon</span>
+                                </div>
+                                <div class="roadmap-item">
+                                    <div class="roadmap-quarter">Q3</div>
+                                    <div class="roadmap-content">
+                                        <div class="roadmap-title">Marketplace</div>
+                                        <div class="roadmap-desc">Buy/sell produce, trade seeds, equipment rentals</div>
+                                    </div>
+                                    <span class="roadmap-status upcoming">Planned</span>
+                                </div>
+                                <div class="roadmap-item">
+                                    <div class="roadmap-quarter">Q4</div>
+                                    <div class="roadmap-content">
+                                        <div class="roadmap-title">Sensors & Automation</div>
+                                        <div class="roadmap-desc">Bluetooth pH/EC integration, auto-logging</div>
+                                    </div>
+                                    <span class="roadmap-status upcoming">Planned</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Pricing -->
+        <div class="slide" data-slide="6">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Pricing</div>
+                    <h1 class="slide-title">
+                        <span class="highlight">Free</span> to start
+                    </h1>
+                    <p class="slide-description">
+                        Start with 2 grows free forever. <strong>Upgrade when you're ready to scale.</strong> Early supporters get lifetime discounts.
+                    </p>
+                    <button class="slide-cta" onclick="nextSlide()">
+                        Join Waitlist
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="app-window" style="max-width: 560px;">
+                        <div class="app-window-header">
+                            <div class="window-dot red"></div>
+                            <div class="window-dot yellow"></div>
+                            <div class="window-dot green"></div>
+                            <div class="app-window-url">Pricing</div>
+                        </div>
+                        <div class="app-window-body" style="padding: 16px;">
+                            <div class="pricing-preview" style="grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                <div class="pricing-card" style="padding: 14px;">
+                                    <div class="pricing-name">Free</div>
+                                    <div class="pricing-price" style="font-size: 1.4rem;">$0 <span>/mo</span></div>
+                                    <div class="pricing-desc" style="font-size: 0.65rem;">Hobbyists</div>
+                                    <ul class="pricing-features" style="font-size: 0.65rem; gap: 4px;">
+                                        <li>2 active grows</li>
+                                        <li>Basic tracking</li>
+                                        <li>Community access</li>
+                                        <li>Share cards</li>
+                                    </ul>
+                                </div>
+                                <div class="pricing-card featured" style="padding: 14px;">
+                                    <div class="pricing-name">Pro</div>
+                                    <div class="pricing-price" style="font-size: 1.4rem;">$7 <span>/mo</span></div>
+                                    <div class="pricing-desc" style="font-size: 0.65rem;">Serious growers</div>
+                                    <ul class="pricing-features" style="font-size: 0.65rem; gap: 4px;">
+                                        <li>10 active grows</li>
+                                        <li>Advanced analytics</li>
+                                        <li>AI recommendations</li>
+                                        <li>Sensor alerts</li>
+                                        <li>Export data</li>
+                                    </ul>
+                                </div>
+                                <div class="pricing-card" style="padding: 14px;">
+                                    <div class="pricing-name">Farm</div>
+                                    <div class="pricing-price" style="font-size: 1.4rem;">$19 <span>/mo</span></div>
+                                    <div class="pricing-desc" style="font-size: 0.65rem;">Commercial</div>
+                                    <ul class="pricing-features" style="font-size: 0.65rem; gap: 4px;">
+                                        <li>Unlimited grows</li>
+                                        <li>Multi-user access</li>
+                                        <li>Harvest forecasting</li>
+                                        <li>Marketplace listing</li>
+                                        <li>Priority support</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: CTA -->
+        <div class="slide" data-slide="7">
+            <div class="slide-inner">
+                <div class="slide-content">
+                    <div class="slide-badge">Get Started</div>
+                    <h1 class="slide-title">
+                        Join the <span class="highlight">movement</span>
+                    </h1>
+                    <p class="slide-description">
+                        <strong>AuraFarm.ph is launching soon.</strong> Be among the first to experience the future of social growing. Early supporters get priority access and lifetime discounts.
+                    </p>
+                    <button class="slide-cta primary">
+                        Join Waitlist
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="slide-visual">
+                    <div class="visual-card" style="background: linear-gradient(135deg, var(--green-primary), var(--green-dark));">
+                        <div class="visual-card-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="var(--bg-dark)" stroke-width="1.5"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+                        <div class="visual-card-text" style="color: var(--bg-dark);">Coming Soon</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn" onclick="prevSlide()" id="prevBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        <div class="nav-dots" id="navDots"></div>
+        <button class="nav-btn nav-btn-next" onclick="nextSlide()" id="nextBtn">
+            Next
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Progress -->
+    <div class="progress-indicator">
+        Progress <strong id="progressText">0%</strong>
+    </div>
+
+    <!-- Branding -->
+    <div class="branding">
+        <div class="brand-logo">
+            <svg viewBox="0 0 36 36" fill="none">
+                <path d="M18 32C18 32 6 25 6 15C6 5 18 2 18 2C18 2 30 5 30 15C30 25 18 32 18 32Z" fill="#22c55e"/>
+                <path d="M18 32C18 32 12 22 12 12C12 7 18 2 18 2" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="brand-text">
+            <span>aurafarm<span class="ph">.pH</span></span> | App Preview
+        </div>
+    </div>
+
+    <!-- Sound Toggle -->
+    <button class="sound-toggle" id="soundToggle" title="Toggle sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="soundIcon">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+    </button>
+
+    <script>
+        // State
+        let currentSlide = 0;
+        const totalSlides = 8;
+        let soundEnabled = false;
+
+        // Elements
+        const slides = document.querySelectorAll('.slide');
+        const navDotsContainer = document.getElementById('navDots');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+
+        // Create nav dots
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            navDotsContainer.appendChild(dot);
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update slides
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'exit');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('exit');
+                }
+            });
+
+            // Update nav dots
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            // Update buttons
+            prevBtn.disabled = currentSlide === 0;
+            
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.innerHTML = `
+                    Done
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 6L9 17l-5-5"/>
+                    </svg>
+                `;
+            } else {
+                nextBtn.innerHTML = `
+                    Next
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                `;
+            }
+
+            // Update progress
+            const progress = Math.round((currentSlide / (totalSlides - 1)) * 100);
+            progressText.textContent = progress + '%';
+
+            // Play sound
+            if (soundEnabled) {
+                playTransitionSound();
+            }
+        }
+
+        // Navigation
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            currentSlide = index;
+            updateUI();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                goToSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Sound
+        const soundToggle = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+
+        soundToggle.onclick = () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.innerHTML = soundEnabled 
+                ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>'
+                : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+        };
+
+        function playTransitionSound() {
+            // Placeholder for sound - would need actual audio file
+            // const audio = new Audio('whoosh.mp3');
+            // audio.volume = 0.3;
+            // audio.play();
+        }
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        }
+
+        // Initial state
+        updateUI();
+    </script>
+</body>
+</html>

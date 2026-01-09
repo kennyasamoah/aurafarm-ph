@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>aurafarm.pH - The Social Platform for Hydroponic Growers</title>
+    <meta name="description" content="Track your hydroponic grows, share your progress, and connect with a community of growers. Join the waitlist for early access.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070a09;
+            --bg-card: #0d1410;
+            --bg-input: #111916;
+            --green-primary: #22c55e;
+            --green-glow: #4ade80;
+            --green-dark: #15803d;
+            --green-soft: rgba(34, 197, 94, 0.1);
+            --cream: #f0fdf4;
+            --text-primary: #ecfdf5;
+            --text-secondary: #a7f3d0;
+            --text-muted: #6ee7b7;
+            --text-dim: rgba(255,255,255,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.4) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            animation: drift1 15s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.3) 0%, transparent 70%);
+            bottom: 20%;
+            right: -80px;
+            animation: drift2 18s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.3) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: drift3 20s ease-in-out infinite;
+        }
+
+        @keyframes drift1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 20px); }
+        }
+
+        @keyframes drift2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, -30px); }
+        }
+
+        @keyframes drift3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(7, 10, 9, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .nav-logo .pH {
+            color: var(--green-primary);
+        }
+
+        .nav-cta {
+            padding: 10px 20px;
+            background: var(--green-primary);
+            color: var(--bg-dark);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-cta:hover {
+            background: var(--green-glow);
+            transform: translateY(-1px);
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        .section-content {
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding-top: 120px;
+        }
+
+        .hero-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .hero h1 {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: var(--cream);
+        }
+
+        .hero h1 .pH {
+            color: var(--green-primary);
+        }
+
+        .hero-tagline {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            color: var(--text-secondary);
+            max-width: 400px;
+            margin: 0 auto 32px;
+            font-weight: 300;
+        }
+
+        .waitlist-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: var(--green-soft);
+            border-radius: 100px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            margin-bottom: 32px;
+            font-size: 0.9rem;
+            color: var(--green-glow);
+        }
+
+        .waitlist-count .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green-primary);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--green-primary), var(--green-dark));
+            color: var(--bg-dark);
+            border-radius: 100px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .hero-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .hero-cta svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .scroll-indicator svg {
+            width: 20px;
+            height: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(6px); }
+        }
+
+        /* Quiz Section */
+        .quiz-section {
+            background: transparent;
+        }
+
+        .quiz-container {
+            text-align: center;
+        }
+
+        .quiz-header {
+            margin-bottom: 32px;
+        }
+
+        .quiz-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--green-primary);
+            margin-bottom: 12px;
+            padding: 6px 14px;
+            background: var(--green-soft);
+            border-radius: 100px;
+        }
+
+        .quiz-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .quiz-progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            transition: all 0.3s ease;
+        }
+
+        .quiz-progress-dot.active {
+            background: var(--green-primary);
+            box-shadow: 0 0 10px var(--green-glow);
+        }
+
+        .quiz-progress-dot.completed {
+            background: var(--green-glow);
+        }
+
+        .quiz-question {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 400px) {
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quiz-option {
+            background: var(--bg-card);
+            border: 2px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            border-color: rgba(34, 197, 94, 0.4);
+            background: rgba(34, 197, 94, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--green-primary);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .quiz-option-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-option-icon svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--green-primary);
+        }
+
+        .quiz-option-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .quiz-slide {
+            display: none;
+        }
+
+        .quiz-slide.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Signup Section */
+        .signup-section {
+            min-height: auto;
+            padding: 80px 20px;
+        }
+
+        .signup-container {
+            text-align: center;
+        }
+
+        .signup-title {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 12px;
+        }
+
+        .signup-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .signup-form {
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 18px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-dim);
+        }
+
+        .input-field:focus {
+            border-color: var(--green-primary);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .input-toggle {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .toggle-option {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .toggle-option.active {
+            background: var(--green-soft);
+            color: var(--green-glow);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--green-primary), var(--green-dark));
+            color: var(--bg-dark);
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-submit svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .signup-note {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 16px;
+        }
+
+        /* Success State */
+        .success-container {
+            display: none;
+            text-align: center;
+        }
+
+        .success-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .signup-form.hidden {
+            display: none;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 20px;
+            background: var(--green-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .success-icon svg {
+            width: 36px;
+            height: 36px;
+            stroke: var(--green-glow);
+        }
+
+        .success-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 8px;
+        }
+
+        .success-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .success-position {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .success-position-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .success-position-number {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--green-glow);
+        }
+
+        .referral-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .referral-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 6px;
+        }
+
+        .referral-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .referral-link-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .referral-link {
+            flex: 1;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-copy {
+            padding: 12px 16px;
+            background: var(--green-soft);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            color: var(--green-glow);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-copy:hover {
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .share-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--bg-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Features Section */
+        .features-section {
+            min-height: auto;
+            padding: 80px 20px;
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .features-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--green-primary);
+            margin-bottom: 12px;
+            padding: 6px 14px;
+            background: var(--green-soft);
+            border-radius: 100px;
+        }
+
+        .features-title {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(1.4rem, 5vw, 1.8rem);
+            font-weight: 600;
+            color: var(--cream);
+        }
+
+        .features-title .highlight {
+            color: var(--green-glow);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 500px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 24px 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(34, 197, 94, 0.2);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--green-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            font-size: 1.3rem;
+        }
+
+        .feature-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--green-primary);
+        }
+
+        .feature-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Preview Link */
+        .preview-section {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .preview-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .preview-link:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+        }
+
+        .preview-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Fraunces', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 8px;
+        }
+
+        .footer-logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .footer-logo .pH {
+            color: var(--green-primary);
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .footer-links a {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--green-glow);
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="#" class="nav-logo">
+            <svg viewBox="0 0 28 28" fill="none">
+                <path d="M14 26C14 26 4 20 4 12C4 4 14 2 14 2C14 2 24 4 24 12C24 20 14 26 14 26Z" fill="#22c55e"/>
+                <path d="M14 26C14 26 10 18 10 10C10 6 14 2 14 2" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            aurafarm<span class="pH">.pH</span>
+        </a>
+        <a href="#signup" class="nav-cta">Join Waitlist</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="section-content">
+            <div class="hero-icon reveal">
+                <svg viewBox="0 0 80 80" fill="none">
+                    <path d="M40 72C40 72 12 56 12 36C12 16 40 4 40 4C40 4 68 16 68 36C68 56 40 72 40 72Z" fill="url(#heroLeaf)" stroke="#4ade80" stroke-width="2"/>
+                    <path d="M40 72C40 72 28 52 28 28C28 16 40 4 40 4" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M40 44L30 36M40 32L50 22M40 56L32 46" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                    <defs>
+                        <linearGradient id="heroLeaf" x1="12" y1="4" x2="68" y2="72">
+                            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.4"/>
+                            <stop offset="100%" stop-color="#15803d" stop-opacity="0.2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="reveal reveal-delay-1">aurafarm<span class="pH">.pH</span></h1>
+            <p class="hero-tagline reveal reveal-delay-2">The social platform for hydroponic growers. Track, share, and connect.</p>
+            <div class="waitlist-count reveal reveal-delay-3">
+                <span class="dot"></span>
+                <span><strong>2,847</strong> growers on the waitlist</span>
+            </div>
+            <a href="#quiz" class="hero-cta reveal reveal-delay-4">
+                Get Early Access
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        <div class="scroll-indicator">
+            <span>Scroll to learn more</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section class="quiz-section" id="quiz">
+        <div class="section-content">
+            <div class="quiz-container">
+                <div class="quiz-header reveal">
+                    <div class="quiz-label">Quick Quiz</div>
+                </div>
+                
+                <div class="quiz-progress reveal">
+                    <div class="quiz-progress-dot active" data-step="1"></div>
+                    <div class="quiz-progress-dot" data-step="2"></div>
+                    <div class="quiz-progress-dot" data-step="3"></div>
+                </div>
+
+                <!-- Question 1 -->
+                <div class="quiz-slide active" data-slide="1">
+                    <h2 class="quiz-question reveal">What's your growing experience?</h2>
+                    <div class="quiz-options reveal reveal-delay-1">
+                        <div class="quiz-option" data-value="beginner">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/></svg></div>
+                            <div class="quiz-option-text">Just starting</div>
+                        </div>
+                        <div class="quiz-option" data-value="some">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/><path d="M12 22C12 22 6 19 6 14C6 14 9 14 12 17C15 14 18 14 18 14C18 19 12 22 12 22Z"/></svg></div>
+                            <div class="quiz-option-text">A few grows</div>
+                        </div>
+                        <div class="quiz-option" data-value="experienced">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-4M7 14l5-10 5 10M7 14l-3 4h16l-3-4M7 14h10"/></svg></div>
+                            <div class="quiz-option-text">Experienced</div>
+                        </div>
+                        <div class="quiz-option" data-value="pro">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a4 4 0 100-8 4 4 0 000 8z"/><path d="M2 20a10 10 0 0120 0"/><path d="M16 3l2 2-4 4"/></svg></div>
+                            <div class="quiz-option-text">Pro / Commercial</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="quiz-slide" data-slide="2">
+                    <h2 class="quiz-question">What do you want to grow?</h2>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-value="herbs">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/><path d="M12 22C12 22 6 19 6 14C6 14 9 14 12 17C15 14 18 14 18 14C18 19 12 22 12 22Z"/></svg></div>
+                            <div class="quiz-option-text">Herbs</div>
+                        </div>
+                        <div class="quiz-option" data-value="greens">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11c-1.5-4-4.5-7-9-7s-7.5 3-9 7c1.5 4 4.5 7 9 7s7.5-3 9-7z"/><circle cx="12" cy="11" r="3"/></svg></div>
+                            <div class="quiz-option-text">Leafy greens</div>
+                        </div>
+                        <div class="quiz-option" data-value="veggies">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="6"/><path d="M12 4V2M14 4c0 0 2-1 2-2"/></svg></div>
+                            <div class="quiz-option-text">Vegetables</div>
+                        </div>
+                        <div class="quiz-option" data-value="other">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+                            <div class="quiz-option-text">Everything</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="quiz-slide" data-slide="3">
+                    <h2 class="quiz-question">What excites you most?</h2>
+                    <div class="quiz-options">
+                        <div class="quiz-option" data-value="tracking">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+                            <div class="quiz-option-text">Tracking</div>
+                        </div>
+                        <div class="quiz-option" data-value="guidance">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg></div>
+                            <div class="quiz-option-text">Smart tips</div>
+                        </div>
+                        <div class="quiz-option" data-value="community">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+                            <div class="quiz-option-text">Community</div>
+                        </div>
+                        <div class="quiz-option" data-value="marketplace">
+                            <div class="quiz-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg></div>
+                            <div class="quiz-option-text">Marketplace</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signup Section -->
+    <section class="signup-section" id="signup">
+        <div class="section-content">
+            <div class="signup-container">
+                <div class="signup-form" id="signupForm">
+                    <h2 class="signup-title reveal">Join the waitlist</h2>
+                    <p class="signup-text reveal reveal-delay-1">Be first to experience aurafarm.pH. Early supporters get priority access + lifetime discount.</p>
+                    
+                    <form class="reveal reveal-delay-2" id="waitlistForm">
+                        <div class="input-group">
+                            <label class="input-label">How should we reach you?</label>
+                            <div class="input-toggle">
+                                <div class="toggle-option active" data-type="email">📧 Email</div>
+                                <div class="toggle-option" data-type="phone">📱 Phone</div>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group" id="emailInput">
+                            <input type="email" class="input-field" placeholder="you@example.com" required>
+                        </div>
+                        
+                        <div class="input-group" id="phoneInput" style="display: none;">
+                            <input type="tel" class="input-field" placeholder="+1 (555) 123-4567">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Name (optional)</label>
+                            <input type="text" class="input-field" placeholder="Your name">
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">
+                            Join Waitlist
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </form>
+                    
+                    <p class="signup-note reveal reveal-delay-3">No spam. Just launch updates.</p>
+                </div>
+
+                <!-- Success State -->
+                <div class="success-container" id="successContainer">
+                    <div class="success-icon">
+                        <svg viewBox="0 0 36 36" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 18l8 8 16-16"/>
+                        </svg>
+                    </div>
+                    <h2 class="success-title">You're on the list!</h2>
+                    <p class="success-text">We'll let you know when aurafarm.pH launches.</p>
+                    
+                    <div class="success-position">
+                        <div class="success-position-label">Your position</div>
+                        <div class="success-position-number">#2,848</div>
+                    </div>
+                    
+                    <div class="referral-section">
+                        <h3 class="referral-title">Move up the list</h3>
+                        <p class="referral-text">Share your link. Each friend who joins moves you up 10 spots.</p>
+                        <div class="referral-link-container">
+                            <div class="referral-link">aurafarm.ph/r/ken847</div>
+                            <button class="btn-copy" onclick="copyLink()">Copy</button>
+                        </div>
+                        <div class="share-buttons">
+                            <button class="share-btn" onclick="shareTwitter()">𝕏</button>
+                            <button class="share-btn" onclick="shareInstagram()">IG</button>
+                            <button class="share-btn" onclick="shareWhatsApp()">WA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="section-content">
+            <div class="features-header">
+                <div class="features-label reveal">Coming Soon</div>
+                <h2 class="features-title reveal reveal-delay-1">What you'll get with <span class="highlight">aurafarm.pH</span></h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+                    <h3>Smart Dashboard</h3>
+                    <p>Track pH, EC, temp & more. All your grows in one view.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-1">
+                    <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 8 9 8 5.5C8 3.5 10 2 12 2C14 2 16 3.5 16 5.5C16 9 12 12 12 12Z"/><path d="M12 22C12 22 6 19 6 14C6 14 9 14 12 17C15 14 18 14 18 14C18 19 12 22 12 22Z"/></svg></div>
+                    <h3>Plant Profiles</h3>
+                    <p>50+ plants with optimal settings. Just pick & grow.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                    <h3>Share Cards</h3>
+                    <p>Beautiful progress updates for Instagram & TikTok.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+                    <h3>Community</h3>
+                    <p>Connect with growers, share tips, trade produce.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Preview Link -->
+    <div class="preview-section">
+        <a href="preview.html" class="preview-link">
+            See what we're building
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 22C12 22 4 17 4 10C4 3 12 1 12 1C12 1 20 3 20 10C20 17 12 22 12 22Z" fill="#22c55e"/>
+            </svg>
+            aurafarm<span class="pH">.pH</span>
+        </div>
+        <p class="footer-text">© 2026 aurafarm.pH • Grow with intention.</p>
+        <div class="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="mailto:hello@aurafarm.ph">Contact</a>
+        </div>
+    </footer>
+
+    <script>
+        // Reveal animations on scroll
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        reveals.forEach(el => observer.observe(el));
+
+        // Quiz functionality
+        const quizOptions = document.querySelectorAll('.quiz-option');
+        const quizSlides = document.querySelectorAll('.quiz-slide');
+        const progressDots = document.querySelectorAll('.quiz-progress-dot');
+        let currentSlide = 1;
+        const quizAnswers = {};
+
+        quizOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Mark selected
+                option.parentElement.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                // Store answer
+                quizAnswers[currentSlide] = option.dataset.value;
+                
+                // Move to next slide after delay
+                setTimeout(() => {
+                    if (currentSlide < 3) {
+                        progressDots[currentSlide - 1].classList.remove('active');
+                        progressDots[currentSlide - 1].classList.add('completed');
+                        progressDots[currentSlide].classList.add('active');
+                        
+                        quizSlides[currentSlide - 1].classList.remove('active');
+                        quizSlides[currentSlide].classList.add('active');
+                        currentSlide++;
+                    } else {
+                        progressDots[2].classList.remove('active');
+                        progressDots[2].classList.add('completed');
+                        document.getElementById('signup').scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 300);
+            });
+        });
+
+        // Contact toggle
+        const toggleOptions = document.querySelectorAll('.toggle-option');
+        const emailInput = document.getElementById('emailInput');
+        const phoneInput = document.getElementById('phoneInput');
+
+        toggleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                toggleOptions.forEach(o => o.classList.remove('active'));
+                option.classList.add('active');
+                
+                if (option.dataset.type === 'email') {
+                    emailInput.style.display = 'block';
+                    phoneInput.style.display = 'none';
+                } else {
+                    emailInput.style.display = 'none';
+                    phoneInput.style.display = 'block';
+                }
+            });
+        });
+
+        // Form submission
+        const waitlistForm = document.getElementById('waitlistForm');
+        const signupForm = document.getElementById('signupForm');
+        const successContainer = document.getElementById('successContainer');
+
+        waitlistForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            signupForm.classList.add('hidden');
+            successContainer.classList.add('show');
+            successContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // Copy referral link
+        function copyLink() {
+            navigator.clipboard.writeText('https://aurafarm.ph/r/ken847');
+            const btn = document.querySelector('.btn-copy');
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+
+        // Share functions
+        function shareTwitter() {
+            window.open('https://twitter.com/intent/tweet?text=I%20just%20joined%20the%20waitlist%20for%20aurafarm.pH%20-%20the%20social%20platform%20for%20hydroponic%20growers!&url=https://aurafarm.ph/r/ken847', '_blank');
+        }
+
+        function shareWhatsApp() {
+            window.open('https://wa.me/?text=I%20just%20joined%20the%20waitlist%20for%20aurafarm.pH%20-%20check%20it%20out!%20https://aurafarm.ph/r/ken847', '_blank');
+        }
+
+        function shareInstagram() {
+            // Instagram doesn't support direct sharing, so copy link
+            copyLink();
+            alert('Link copied! Share it on Instagram.');
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
